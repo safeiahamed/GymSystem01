@@ -2,6 +2,7 @@
 using GymSystem.Entities;
 using GymSystem.Repositories.Classes;
 using GymSystem.Repositories.Interfaces;
+using GymSystem.Services.Interfaces;
 using GymSystem.ViewModels.Plan;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -10,88 +11,76 @@ namespace GymSystem.Controllers
     public class PlanController : Controller
 
     {
-        private readonly IPlanRepository planRepo;
-        private readonly IMemberShipRepository memberShipRepo;
+        private readonly IPlanService planService;
 
-        public PlanController(IPlanRepository planRepo,IMemberShipRepository memberShipRepo)
+        public PlanController(IPlanService planService)
         {
-            this.planRepo = planRepo;
-            this.memberShipRepo = memberShipRepo;
+            this.planService = planService;
         }
-        public async Task<IActionResult> Index()
+        #region GetAllPlans
+        public async Task<IActionResult> Index(CancellationToken ct =default)
         {
-            var plans=await planRepo.GetAllASync();
-            var planVM = plans.Select(p => new PlanViewModel
-            {
-                Id = p.Id,
-                Name = p.Name,
-                Description = p.Description,
-                Price = p.Price,
-                DurationDays = p.DurationDays,
-                IsActive = p.IsActive,
-            });
+            var planVM=await planService.GetAllPlansAsync();
             return View(planVM);
         }
+        #endregion
+
+        #region Edit Plan
+
         [HttpGet]
-        public async Task<IActionResult> Edit(int id, CancellationToken ct = default) 
-        { 
-            var plan =await planRepo.GetByIdAsync(id);
-            if (plan == null || !plan.IsActive)
+        public async Task<IActionResult> Edit(int id, CancellationToken ct = default)
+        {
+            var PlanVM =await planService.GetPlanToUpdateAsync(id);
+            if (PlanVM == null)
             {
-                //Error Message
+                TempData["ErrorMessage"] = "This Plan Cannot Be Updated!";
                 return RedirectToAction(nameof(Index));
             }
-            //you cannot Update Plan Already has Active MemberShip
-            var HasMemberShips = await memberShipRepo.AnyAsync(M => M.PlanId == id && M.EndDate > DateTime.Now, ct);
-            if (HasMemberShips)
-            {
-                //Error Message
-                return RedirectToAction(nameof(Index));
-            }
-            EditPlanViewModel PlanVM = new EditPlanViewModel()
-            {
-                Name = plan.Name,
-                Description = plan.Description,
-                Price = plan.Price,
-                DurationDays = plan.DurationDays,
-            };
             return View(PlanVM);
 
         }
         [HttpPost]
-        public async Task<IActionResult> Edit(int id,EditPlanViewModel plan,CancellationToken ct )
+        public async Task<IActionResult> Edit(int id, EditPlanViewModel plan, CancellationToken ct)
         {
-            var PlanDB = await planRepo.GetByIdAsync(id);
-            if (PlanDB == null || !PlanDB.IsActive)
+            if(!ModelState.IsValid)
             {
-                //Error Message
-                return RedirectToAction(nameof(Index));
+                return View(plan);
             }
-            //you cannot Update Plan Already has Active MemberShip
-            var HasMemberShips = await memberShipRepo.AnyAsync(M => M.PlanId == id && M.EndDate > DateTime.Now, ct);
-            if (HasMemberShips)
-            {
-                //Error Message
-                return RedirectToAction(nameof(Index));
-            }
-            //Ready To Update 
-            //Manual Mapping
-            //Updated Locally
-            PlanDB.Price = plan.Price;
-            PlanDB.Description = plan.Description;
-            PlanDB.DurationDays = plan.DurationDays;
-            PlanDB.UpdatedAt = DateTime.Now;
 
             //Update Database
-            var result = await planRepo.UpdateAsync(ct);
-            if (result > 0)
+            var result = await planService.UpdatedPlanAsync(id, plan, ct);
+            if (result)
             {
-                //Success Message
-                return RedirectToAction(nameof(Index));
+                TempData["SuccessMessage"] = "Plan Updated Successfully";
+                return RedirectToAction(nameof (Index));
             }
+            else
+            {
 
-            ModelState.AddModelError(string.Empty, "Failed To Update Plan , try again later..");
-            return View(plan);
+                ModelState.AddModelError(string.Empty, "Failed To Update Plan , try again later..");
+                return View(plan);
+            }
+          
+
         }
+        #endregion
+
+        #region Active & Deactive Plan
+        [HttpPost]
+        public async Task<IActionResult> ToggleStatus(int id,CancellationToken ct = default)
+        {
+            var result =await planService.ToggleActivationAsync(id, ct);
+            if (result)
+            {
+                TempData["SuccessMessage"] = "Plan Status Changed Successfully";
+            }
+            else
+            {
+                TempData["ErrorMessage"] = "Failed to Change Plan Status";
+            }
+            return RedirectToAction(nameof(Index));
+        }
+
+        #endregion
     }
 }

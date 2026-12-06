@@ -1,6 +1,8 @@
 using GymSystem.Contexts;
 using GymSystem.Repositories.Classes;
 using GymSystem.Repositories.Interfaces;
+using GymSystem.Services.Classes;
+using GymSystem.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymSystem
@@ -25,6 +27,18 @@ namespace GymSystem
 
             //Add Service IMemberShipRepository to container[DI]
             builder.Services.AddScoped<IMemberShipRepository, MemberShipRepository>();
+
+            //Add Service IMemberRepository to container[DI]
+            builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+
+
+
+            //Add Service IPlanService to container[DI]
+            builder.Services.AddScoped<IPlanService,PlanService>();
+
+            //Add Service IMemberService to container[DI]
+            builder.Services.AddScoped<IMemberServices, MemberServices>();
+
 
 
 
