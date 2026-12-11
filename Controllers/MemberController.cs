@@ -1,4 +1,5 @@
 ﻿using GymSystem.Services.Interfaces;
+using GymSystem.ViewModels.Member;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymSystem.Controllers
@@ -32,7 +33,86 @@ namespace GymSystem.Controllers
                 return RedirectToAction(nameof(Index));
             }
             return View(result);
-        } 
+        }
+        #endregion
+
+        #region Create Member
+        [HttpGet]
+        public IActionResult Create()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create(CreateMemberViewModel newMember)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(newMember);
+            }
+            var result=await memberService.AddAsync(newMember);
+            if (!result)
+            {
+                ModelState.AddModelError(string.Empty, "Failed To Create Member");
+                return View(newMember);
+            }
+            TempData["SuccessMessage"] = "Member Created Successfully!";
+            return RedirectToAction(nameof(Index));
+        }
+        #endregion
+
+        #region Edit Member
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id,CancellationToken ct=default)
+        {
+            var member = await memberService.GetMemberToUpdateAsync(id, ct);
+            if(member is null)
+            {
+                TempData["ErrorMessage"] = "Member Not Found";
+                return RedirectToAction(nameof(Index));
+            }
+            return View(member);
+        }
+        [HttpPost]
+        public async Task<IActionResult> Edit(int id ,UpdateMemberViewModel updateMember,CancellationToken ct=default)
+        {
+            if(!ModelState.IsValid){ return View(updateMember); }
+            var result = await memberService.UpdateMemberAsync(id, updateMember, ct);
+            if (!result)
+            {
+                ModelState.AddModelError(string.Empty, "Failed To Update this Member");
+                return View(updateMember);
+            }
+            TempData["SuccessMessage"] = "Member Updated Successfully";
+            return RedirectToAction(nameof(Index));
+        }
+        #endregion
+
+        #region Delete Member
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id,CancellationToken ct = default)
+        {
+            var member =await memberService.GetMemberDeatailsAsync(id, ct);
+            if( member is null )
+            {
+                TempData["ErrorMessage"] = "Member Not Found ";
+                return RedirectToAction(nameof(Index));
+            }
+            return View(member);
+        }
+
+        [HttpPost]
+        [ActionName("Delete")]
+        public async Task<IActionResult> DeleteConfirmed(int id,CancellationToken ct = default)
+        {
+            var result = await memberService.DeleteMemberAsync(id, ct);
+            if (result)
+            {
+                TempData["SuccessMessage"] = "Member Deleted Successfully";
+            }
+            else TempData["ErrorMessage"] = "Cannot Delete this Member";
+            return RedirectToAction(nameof(Index));
+        }
         #endregion
     }
 }

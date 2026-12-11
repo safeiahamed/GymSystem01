@@ -1,4 +1,5 @@
 using GymSystem.Contexts;
+using GymSystem.Profiles;
 using GymSystem.Repositories.Classes;
 using GymSystem.Repositories.Interfaces;
 using GymSystem.Services.Classes;
@@ -9,7 +10,7 @@ namespace GymSystem
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +32,14 @@ namespace GymSystem
             //Add Service IMemberRepository to container[DI]
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
 
+            //Add Service ITrainerRepository to container[DI]
+            builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
+
+            //Add Service ISessionRepository to container[DI]
+            builder.Services.AddScoped<ISessionRepository, SessionRepository>();
+
+
+
 
 
             //Add Service IPlanService to container[DI]
@@ -39,10 +48,23 @@ namespace GymSystem
             //Add Service IMemberService to container[DI]
             builder.Services.AddScoped<IMemberServices, MemberServices>();
 
+            //Add Service ITrainerService to container[DI]
+            builder.Services.AddScoped<ITrainerService, TrainerService>();
+
+
+            //Add Service AutoMaper to container[DI]
+            builder.Services.AddAutoMapper(o =>
+            {
+                o.AddProfile(new MappingProfile());
+            });
+
+
 
 
 
             var app = builder.Build();
+
+            await app.MigrateAndSeed();
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
