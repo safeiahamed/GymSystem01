@@ -1,6 +1,8 @@
 ﻿using AutoMapper;
 using GymSystem.Entities;
 using GymSystem.ViewModels.Member;
+using GymSystem.ViewModels.MemberShip;
+using GymSystem.ViewModels.Session;
 using GymSystem.ViewModels.Trainer;
 
 namespace GymSystem.Profiles
@@ -11,6 +13,8 @@ namespace GymSystem.Profiles
         {
             MemberMapping();
             TrainerMapping();
+            MemberShipMapping();
+            SessionMapping();
         }
         private void MemberMapping()
         {
@@ -65,6 +69,20 @@ namespace GymSystem.Profiles
                     D.Address.Street = S.Street;
 
                 });
+        }
+
+        private void MemberShipMapping()
+        {
+            CreateMap<MemberShip, MemberShipViewModel>()
+                .ForMember(D => D.MemberName, opt => opt.MapFrom(S => S.Member.Name))
+                .ForMember(D => D.PlanName, opt => opt.MapFrom(S => S.Plan.Name));
+            CreateMap<Member, MembersSelectListViewModel>();
+            CreateMap<Plan, PlansSelectListViewModel>();
+        }
+        private void SessionMapping()
+        {
+            CreateMap<Session, SessionViewModel>()
+                .ForMember(D => D.TrainerName, opt => opt.MapFrom(s => s.Trainer.Name));
         }
     }
 }

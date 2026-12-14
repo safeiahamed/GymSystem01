@@ -3,8 +3,7 @@ using System.Linq.Expressions;
 
 namespace GymSystem.Repositories.Interfaces
 {
-    public interface ISessionRepository
+    public interface ISessionRepository:IGenericRepository<Session>
     {
-        Task<bool> AnyAsync(Expression<Func<Session, bool>> exp, CancellationToken ct = default);
     }
 }

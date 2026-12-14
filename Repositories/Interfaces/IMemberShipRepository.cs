@@ -3,8 +3,10 @@ using System.Linq.Expressions;
 
 namespace GymSystem.Repositories.Interfaces
 {
-    public interface IMemberShipRepository
+    public interface IMemberShipRepository:IGenericRepository<MemberShip>
     {
-        Task<bool> AnyAsync(Expression<Func<MemberShip,bool>> expression,CancellationToken ct =default);
+        Task<IEnumerable<MemberShip>> GetAllMemberShipsWithPlansAndMembersAsync(Expression<Func<MemberShip, bool>>? exp, CancellationToken ct = default);
+        Task<DateTime?> GetLatestEndDateAsync(int memberId, DateTime now, CancellationToken ct = default);
+
     }
 }

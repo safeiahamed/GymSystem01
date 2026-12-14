@@ -38,6 +38,9 @@ namespace GymSystem
             //Add Service ISessionRepository to container[DI]
             builder.Services.AddScoped<ISessionRepository, SessionRepository>();
 
+            //Add Service ISessionRepository to container[DI]
+            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+
 
 
 
@@ -50,6 +53,14 @@ namespace GymSystem
 
             //Add Service ITrainerService to container[DI]
             builder.Services.AddScoped<ITrainerService, TrainerService>();
+
+            //Add Service IMemberShipService to container[DI]
+            builder.Services.AddScoped<IMemberShipService, MemberShipService>();
+
+            //Add Service ISessionShipService to container[DI]
+            builder.Services.AddScoped<ISessionSercvice, SessionService>();
+
+
 
 
             //Add Service AutoMaper to container[DI]
