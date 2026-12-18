@@ -7,11 +7,13 @@ namespace GymSystem.Controllers
     public class MemberController : Controller
     {
         private readonly IMemberServices memberService;
+        private readonly IAttachmentService attachmentService;
 
         //inject MemberService From DI Container
-        public MemberController(IMemberServices memberService)
+        public MemberController(IMemberServices memberService,IAttachmentService attachmentService)
         {
             this.memberService = memberService;
+            this.attachmentService = attachmentService;
         }
         #region Get All Members
         public async Task<IActionResult> Index(CancellationToken ct = default)
@@ -112,6 +114,18 @@ namespace GymSystem.Controllers
             }
             else TempData["ErrorMessage"] = "Cannot Delete this Member";
             return RedirectToAction(nameof(Index));
+        }
+        #endregion
+
+        #region GetMemberPhoto
+        [HttpGet]
+        public async Task<IActionResult> Photo(int id,CancellationToken ct = default)
+        {
+            var photo = await memberService.GetMemberPhotoAsync(id, ct);
+            if (photo is null) return NotFound();
+            var file = attachmentService.GetFile(photo, "MembersPhoto");
+            if(file is null ) return NotFound();
+            return File(file.Value.stream, file.Value.contentType);
         }
         #endregion
     }

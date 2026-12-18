@@ -83,6 +83,13 @@ namespace GymSystem.Profiles
         {
             CreateMap<Session, SessionViewModel>()
                 .ForMember(D => D.TrainerName, opt => opt.MapFrom(s => s.Trainer.Name));
+            CreateMap<SessionViewModel, Session>();
+            CreateMap<Trainer,TrainerSelectViewModel>();
+            CreateMap<Session, UpdateSessionViewModel>();
+            CreateMap<UpdateSessionViewModel, Session>();
+
+
+
         }
     }
 }

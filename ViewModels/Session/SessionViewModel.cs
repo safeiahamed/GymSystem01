@@ -13,8 +13,10 @@
         public string TrainerName { get; set; } = default!;
 
         public int Capacity { get; set; }
-        public string Status => StartDate > DateTime.Now ? "UpComming"
-                              : EndDate > DateTime.Now ? "Active"
-                              : "Expired";
+        public string TimeRangeDisplay => $"{StartDate:hh:mm tt} - {EndDate:hh:mm tt}";
+        public TimeSpan Duration => EndDate - StartDate;
+        public string Status => StartDate > DateTime.Now ? "Upcoming"
+                      : EndDate > DateTime.Now ? "Ongoing"
+                      : "Completed";
     }
 }

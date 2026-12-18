@@ -12,13 +12,15 @@ namespace GymSystem.Services.Classes
         private readonly IMemberRepository memberRepo;
         private readonly IMapper mapper;
         private readonly IMemberShipRepository memberShipRepo;
+        private readonly IAttachmentService attachmentService;
 
         //inject AutoMapper From the Container
-        public MemberServices(IMemberRepository memberRepo,IMapper mapper ,IMemberShipRepository memberShipRepo)
+        public MemberServices(IMemberRepository memberRepo,IMapper mapper ,IMemberShipRepository memberShipRepo,IAttachmentService attachmentService)
         {
             this.memberRepo = memberRepo;
             this.mapper = mapper;
             this.memberShipRepo = memberShipRepo;
+            this.attachmentService = attachmentService;
         }
 
         
@@ -55,9 +57,16 @@ namespace GymSystem.Services.Classes
             {
                 return false;
             }
+            using var stream = createMember.PhotoFile.OpenReadStream();
+            var photo = await attachmentService.UploadAsync(stream, createMember.PhotoFile.FileName, "MembersPhoto", ct);
             //Mapping from VM->Member
             var member = mapper.Map<Member>(createMember);
+            member.Photo = photo;
             var result = await memberRepo.AddAsync(member) > 0;
+            if (result == false)
+            {
+                attachmentService.Delete(member.Photo, "MembersPhoto");
+            }
             return result;
         }
 
@@ -88,7 +97,17 @@ namespace GymSystem.Services.Classes
             //Business Rule: you cannot Delete Member Has MemberShip
             var flag = await memberShipRepo.AnyAsync(M => M.Id == id && M.EndDate > DateTime.Now, ct);
             if(flag) return false;
-            return await memberRepo.DeleteAsync(member, ct) > 0;
+            var result = await memberRepo.DeleteAsync(member, ct) > 0;
+            if(result && member.Photo is not null)
+            {
+                attachmentService.Delete(member.Photo, "MembersPhoto");
+            }
+            return result;
+        }
+
+        public async Task<string?> GetMemberPhotoAsync(int id, CancellationToken ct = default)
+        {
+            return await memberRepo.GetPhotoAsync(id, ct);
         }
     }
 }

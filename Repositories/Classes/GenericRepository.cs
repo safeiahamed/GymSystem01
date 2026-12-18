@@ -64,6 +64,10 @@ namespace GymSystem.Repositories.Classes
             }
         }
 
-
+        public async Task<int> CountAsync(Expression<Func<TEntitiy, bool>>? exp, CancellationToken ct = default)
+        {
+            return exp is null ? await dbContext.Set<TEntitiy>().CountAsync(ct) :
+                await dbContext.Set<TEntitiy>().CountAsync(exp, ct);
+        }
     }
 }
