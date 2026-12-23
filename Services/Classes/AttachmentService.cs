@@ -23,7 +23,7 @@ namespace GymSystem.Services.Classes
             var uploadFolderPath = GetFolderPath(folderName);
             Directory.CreateDirectory(uploadFolderPath);
             //Make fileName Unique
-            var storedFileName = $"{Guid.NewGuid}{Extension}";
+            var storedFileName = $"{Guid.NewGuid()}{Extension}";
             //Full Path
             var fileFullPath = Path.Combine(uploadFolderPath, storedFileName);
 
@@ -71,8 +71,8 @@ namespace GymSystem.Services.Classes
             if (!File.Exists(fullPath)) return null;
             var contentType = Path.GetExtension(fileName).ToLowerInvariant() switch
             {
-                "jpg" or "jpeg" => "image/jpeg",
-                "png" => "image/png",
+                ".jpg" or ".jpeg" => "image/jpeg",
+                ".png" => "image/png",
                 _ => "applicatin/octet"
             };
             var stream = new FileStream(fullPath, FileMode.Open, FileAccess.Read);

@@ -1,5 +1,6 @@
 ﻿using GymSystem.Services.Interfaces;
 using GymSystem.ViewModels.Member;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymSystem.Controllers
@@ -25,7 +26,7 @@ namespace GymSystem.Controllers
         #endregion
 
         #region Get Members Details
-
+        [Authorize]
         public async Task<IActionResult> Details(int id,CancellationToken ct = default)
         {
             var result = await memberService.GetMemberDeatailsAsync(id, ct);
@@ -39,6 +40,7 @@ namespace GymSystem.Controllers
         #endregion
 
         #region Create Member
+        [Authorize(Roles ="Admin")]
         [HttpGet]
         public IActionResult Create()
         {
